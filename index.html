@@ -39,6 +39,8 @@ h1 span{color:var(--gold)}
 .status-dot{display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-top:12px}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
 .dot.active{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.busy{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.dot.error{background:var(--red);box-shadow:0 0 8px var(--red)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem}
 .card-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px}
 input[type=text],input[type=password]{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s}
@@ -49,7 +51,7 @@ input::placeholder{color:var(--text3)}
 .input-group label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase}
 .api-wrap{position:relative}
 .api-wrap input{padding-right:56px}
-.api-show{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);cursor:pointer;letter-spacing:0.05em}
+.api-show{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);cursor:pointer;letter-spacing:0.05em;user-select:none}
 .drop-zone{border:1.5px dashed var(--border2);border-radius:var(--radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;margin-bottom:1rem}
 .drop-zone::before{content:'';position:absolute;inset:0;background:var(--gold-dim2);opacity:0;transition:opacity 0.2s}
 .drop-zone:hover,.drop-zone.drag{border-color:var(--gold)}
@@ -76,7 +78,7 @@ input::placeholder{color:var(--text3)}
 .progress-pct{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);font-weight:500}
 .progress-track{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:16px}
 .progress-fill{height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width 0.4s ease}
-.log{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;max-height:140px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.log{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;max-height:180px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
 .log-line{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:4px;line-height:1.5}
 .log-line:last-child{margin-bottom:0}
 .log-line.ok{color:var(--green)}
@@ -94,12 +96,13 @@ input::placeholder{color:var(--text3)}
 .tabs{display:flex;gap:4px;margin-bottom:1rem;background:var(--surface2);padding:4px;border-radius:var(--radius)}
 .tab{flex:1;padding:8px 12px;border:none;border-radius:4px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:transparent;cursor:pointer;transition:all 0.15s;letter-spacing:0.06em;text-transform:uppercase}
 .tab.active{background:var(--surface);color:var(--gold);border:1px solid var(--border2)}
-.result-content{background:var(--surface2);border-radius:var(--radius);padding:1rem 1.25rem;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.7;max-height:420px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.result-content{background:var(--surface2);border-radius:var(--radius);padding:1rem 1.25rem;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.7;max-height:460px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
 .dl-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
 .btn-dl{flex:1;min-width:180px;padding:10px 16px;background:var(--gold-dim);border:1px solid rgba(201,168,76,0.3);border-radius:var(--radius);color:var(--gold);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.15s;letter-spacing:0.06em;text-align:center}
 .btn-dl:hover{background:rgba(201,168,76,0.2);border-color:var(--gold)}
 .btn-dl.green{background:var(--green-dim);border-color:rgba(76,175,125,0.3);color:var(--green)}
 .btn-dl.green:hover{background:rgba(76,175,125,0.2);border-color:var(--green)}
+.hint{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;padding:8px 10px;background:var(--surface2);border-radius:var(--radius);border-left:2px solid var(--border2)}
 @media(max-width:600px){.input-row{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.dl-row{flex-direction:column}}
 </style>
 </head>
@@ -109,7 +112,7 @@ input::placeholder{color:var(--text3)}
     <div>
       <div class="logo-tag">APX Group · Property Preservation</div>
       <h1>Photo <span>Analyzer</span><br>+ Bid Writer</h1>
-      <div class="version">v2.0 — Auto sort + measurements</div>
+      <div class="version">v2.0 — Node backend · Claude Vision · Auto-sort</div>
       <div class="status-dot">
         <div class="dot active" id="status-dot"></div>
         <span id="status-text">Ready</span>
@@ -117,14 +120,15 @@ input::placeholder{color:var(--text3)}
     </div>
   </div>
 
+  <!-- Configuration -->
   <div class="card">
     <div class="card-label">Configuration</div>
     <div class="input-row">
       <div class="input-group">
         <label>Anthropic API Key</label>
         <div class="api-wrap">
-          <input type="password" id="api-key" placeholder="sk-ant-api03-..." />
-          <span class="api-show" onclick="toggleKey()">SHOW</span>
+          <input type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off" />
+          <span class="api-show" id="api-toggle" onclick="toggleKey()">SHOW</span>
         </div>
       </div>
       <div class="input-group">
@@ -136,8 +140,10 @@ input::placeholder{color:var(--text3)}
       <label>Property Address</label>
       <input type="text" id="address" placeholder="123 Main St, Chicago, IL 60601" />
     </div>
+    <div class="hint">Your API key is sent to the backend with each request and is never stored server-side.</div>
   </div>
 
+  <!-- Photo Upload -->
   <div class="card">
     <div class="card-label">Photo Upload</div>
     <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
@@ -159,6 +165,7 @@ input::placeholder{color:var(--text3)}
 
   <button class="btn-run" id="run-btn" onclick="runPipeline()" disabled>Analyze Photos + Write Bid</button>
 
+  <!-- Progress -->
   <div class="progress-card" id="progress-card">
     <div class="card-label">Processing</div>
     <div class="progress-header">
@@ -169,6 +176,7 @@ input::placeholder{color:var(--text3)}
     <div class="log" id="log"></div>
   </div>
 
+  <!-- Results -->
   <div class="results-card" id="results-card">
     <div class="results-header">
       <div class="results-title">Analysis Complete</div>
@@ -187,68 +195,81 @@ input::placeholder{color:var(--text3)}
     <div class="result-content" id="result-bid"></div>
     <div class="result-content" id="result-sort" style="display:none"></div>
     <div class="dl-row">
-      <div class="btn-dl" onclick="download('bid')">↓ Download bid-draft.txt</div>
-      <div class="btn-dl" onclick="download('sort')">↓ Download photo-sort.txt</div>
-      <div class="btn-dl green" id="dl-zip-btn" onclick="downloadSortedZip()" style="display:none">↓ Download Sorted Photos ZIP</div>
+      <div class="btn-dl" onclick="dlFile('bid')">↓ bid-draft.txt</div>
+      <div class="btn-dl" onclick="dlFile('sort')">↓ photo-sort-manifest.txt</div>
+      <div class="btn-dl green" id="dl-zip-btn" onclick="downloadSortedZip()" style="display:none">↓ sorted-photos.zip</div>
     </div>
   </div>
 </div>
 
 <script>
-let photoFiles = [];
+// ─── State ─────────────────────────────────────────────────────────────────
+let photoFiles   = [];
 let photoFileMap = {};
-let bidText = '';
-let sortText = '';
+let bidText      = '';
+let sortText     = '';
 let allBatchSort = [];
-let allBidItems = [];
+let allBidItems  = [];
 let sortedZipBlob = null;
 
+// ─── API key toggle ────────────────────────────────────────────────────────
 function toggleKey() {
-  const el = document.getElementById('api-key');
-  const btn = document.querySelector('.api-show');
-  el.type = el.type === 'password' ? 'text' : 'password';
+  const el  = document.getElementById('api-key');
+  const btn = document.getElementById('api-toggle');
+  el.type   = el.type === 'password' ? 'text' : 'password';
   btn.textContent = el.type === 'password' ? 'SHOW' : 'HIDE';
 }
 
+// ─── Drag-and-drop ─────────────────────────────────────────────────────────
 const dz = document.getElementById('drop-zone');
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFileSelect(e.dataTransfer.files); });
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag');
+  handleFileSelect(e.dataTransfer.files);
+});
 
+// ─── File selection ─────────────────────────────────────────────────────────
 async function handleFileSelect(files) {
-  photoFiles = [];
+  photoFiles   = [];
   photoFileMap = {};
   const fileArr = Array.from(files);
 
   for (const file of fileArr) {
     if (file.name.toLowerCase().endsWith('.zip')) {
-      log('Extracting ZIP: ' + file.name);
+      logLine('Extracting ZIP: ' + file.name);
       try {
         const zip = await JSZip.loadAsync(file);
-        const imageExts = ['.jpg','.jpeg','.png','.heic','.webp'];
-        const promises = [];
-        zip.forEach((path, zipEntry) => {
-          const lp = path.toLowerCase();
-          if (!zipEntry.dir && imageExts.some(e => lp.endsWith(e)) && !path.startsWith('__MACOSX')) {
+        const imageExts = ['.jpg', '.jpeg', '.png', '.heic', '.webp'];
+        const promises  = [];
+
+        zip.forEach((zipPath, zipEntry) => {
+          const lp = zipPath.toLowerCase();
+          if (
+            !zipEntry.dir &&
+            imageExts.some(ext => lp.endsWith(ext)) &&
+            !zipPath.startsWith('__MACOSX')
+          ) {
             promises.push(
               zipEntry.async('blob').then(blob => {
-                const ext = lp.split('.').pop();
+                const ext  = lp.split('.').pop();
                 const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
                 const fname = zipEntry.name.split('/').pop();
-                const f = new File([blob], fname, { type: mime });
-                return f;
+                return new File([blob], fname, { type: mime });
               })
             );
           }
         });
+
         const extracted = await Promise.all(promises);
-        extracted.forEach((f, i) => {
+        extracted.forEach(f => {
+          photoFileMap[photoFiles.length] = f;
           photoFiles.push(f);
-          photoFileMap[photoFiles.length - 1] = f;
         });
-        log('Extracted ' + extracted.length + ' photos from ZIP', 'ok');
-      } catch(e) {
-        log('ZIP error: ' + e.message, 'err');
+        logLine('Extracted ' + extracted.length + ' photos from ZIP', 'ok');
+      } catch (e) {
+        logLine('ZIP error: ' + e.message, 'err');
       }
     } else if (file.type.startsWith('image/')) {
       photoFileMap[photoFiles.length] = file;
@@ -256,321 +277,365 @@ async function handleFileSelect(files) {
     }
   }
 
-  if (photoFiles.length === 0) { log('No images found', 'err'); return; }
+  if (photoFiles.length > 300) {
+    logLine('Warning: ' + photoFiles.length + ' photos loaded. Maximum recommended is 300.', 'warn');
+  }
 
+  if (photoFiles.length === 0) {
+    logLine('No images found in the selected files.', 'err');
+    return;
+  }
+
+  const batchCount = Math.ceil(photoFiles.length / 15);
   dz.classList.add('loaded');
-  document.getElementById('dz-title').className = 'dz-loaded-title';
+  document.getElementById('dz-title').className   = 'dz-loaded-title';
   document.getElementById('dz-title').textContent = photoFiles.length + ' photos ready';
-  document.getElementById('dz-sub').textContent = Math.ceil(photoFiles.length / 15) + ' batches · ready to analyze';
-  document.getElementById('s-photos').textContent = photoFiles.length;
-  document.getElementById('s-batches').textContent = Math.ceil(photoFiles.length / 15);
+  document.getElementById('dz-sub').textContent   = batchCount + ' batches of 15 · ready to analyze';
+  document.getElementById('s-photos').textContent  = photoFiles.length;
+  document.getElementById('s-batches').textContent = batchCount;
   document.getElementById('s-processed').textContent = '0';
-  document.getElementById('stats').style.display = 'grid';
+  document.getElementById('stats').style.display  = 'grid';
   checkReady();
 }
 
-['api-key','job-id','address'].forEach(id => document.getElementById(id).addEventListener('input', checkReady));
+// ─── Ready check ────────────────────────────────────────────────────────────
+['api-key', 'job-id', 'address'].forEach(id =>
+  document.getElementById(id).addEventListener('input', checkReady)
+);
 
 function checkReady() {
-  const ok = photoFiles.length > 0 &&
+  const ok =
+    photoFiles.length > 0 &&
     document.getElementById('api-key').value.trim() &&
     document.getElementById('job-id').value.trim() &&
     document.getElementById('address').value.trim();
   document.getElementById('run-btn').disabled = !ok;
 }
 
-function log(msg, type='') {
-  const el = document.getElementById('log');
+// ─── Logging ────────────────────────────────────────────────────────────────
+function logLine(msg, type = '') {
+  const el   = document.getElementById('log');
   const line = document.createElement('div');
   line.className = 'log-line ' + type;
-  const t = new Date().toLocaleTimeString('en-US',{hour12:false});
+  const t = new Date().toLocaleTimeString('en-US', { hour12: false });
   line.textContent = t + '  ' + msg;
   el.appendChild(line);
   el.scrollTop = el.scrollHeight;
 }
 
 function setProgress(pct, label) {
-  document.getElementById('progress-fill').style.width = Math.round(pct) + '%';
-  document.getElementById('progress-pct').textContent = Math.round(pct) + '%';
+  document.getElementById('progress-fill').style.width  = Math.round(pct) + '%';
+  document.getElementById('progress-pct').textContent   = Math.round(pct) + '%';
   document.getElementById('progress-label').textContent = label;
 }
 
+// ─── File → base64 ──────────────────────────────────────────────────────────
 function toBase64(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result.split(',')[1]);
-    r.onerror = rej;
-    r.readAsDataURL(file);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
 
-async function analyzeBatch(files, batchNum, apiKey) {
-  const imageBlocks = [];
+// ─── Backend calls ──────────────────────────────────────────────────────────
+
+/**
+ * Send a batch of images to POST /analyze-batch.
+ * Returns { batch_sort, bid_line_items }.
+ */
+async function analyzeBatch(files, batchNumber, totalBatches, apiKey) {
+  const images = [];
   for (const file of files) {
-    const b64 = await toBase64(file);
-    imageBlocks.push({ type:'image', source:{ type:'base64', media_type: file.type||'image/jpeg', data: b64 } });
+    const data = await toBase64(file);
+    images.push({
+      name:      file.name,
+      mediaType: file.type || 'image/jpeg',
+      data,
+    });
   }
 
-  const prompt = `You are analyzing property preservation photos for a professional inspection report. Analyze all ${files.length} photos and return ONLY valid JSON with no other text.
-
-TASK 1 — SORT each photo (numbered 1 to ${files.length}):
-- "before" = untouched, damage visible, no work started
-- "during" = work in progress, materials staged
-- "after" = work completed, clean
-Tag the area: roof, exterior, interior, kitchen, bathroom, basement, lawn, debris, windows, foundation, garage, or other.
-
-TASK 2 — BID ITEMS: every repair or service visible across all photos:
-- item: short professional name
-- scope: one clear sentence describing the work
-- area: part of property
-- priority: "urgent", "standard", or "cosmetic"
-- measurement_needed: the specific measurement needed to price this item (e.g. "sq ft of carpet", "linear ft of gutters", "sq ft of roof", "each — count units", "sq ft of wall surface") — be specific to the item type
-
-Return EXACTLY this JSON:
-{
-  "batch_sort": [
-    { "photo_number": 1, "category": "before", "area": "kitchen", "description": "damaged cabinets, missing doors" }
-  ],
-  "bid_line_items": [
-    { "item": "Cabinet Door Replacement", "scope": "Replace all missing and damaged cabinet doors throughout kitchen", "area": "kitchen", "priority": "standard", "measurement_needed": "each — count all cabinet doors" }
-  ]
-}`;
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers:{ 'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01' },
-    body: JSON.stringify({
-      model:'claude-sonnet-4-6',
-      max_tokens: 4096,
-      messages:[{ role:'user', content:[...imageBlocks,{ type:'text', text: prompt }] }]
-    })
+  const res = await fetch('/analyze-batch', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ apiKey, batchNumber, totalBatches, images }),
   });
 
-  if (!res.ok) { const err = await res.text(); throw new Error('API ' + res.status + ': ' + err.slice(0,200)); }
-  const data = await res.json();
-  const text = data.content?.[0]?.text || '';
-  const cleaned = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
-  return JSON.parse(cleaned);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || 'Batch ' + batchNumber + ' request failed');
+  return json;
 }
 
-async function compileBid(jobId, address, bidItems, totalPhotos, apiKey) {
-  const prompt = `You are a senior property preservation bid writer. Write a complete professional bid document.
-
-JOB ID: ${jobId}
-PROPERTY: ${address}
-PHOTOS ANALYZED: ${totalPhotos}
-TOTAL WORK ITEMS: ${bidItems.length}
-
-WORK ITEMS:
-${JSON.stringify(bidItems, null, 2)}
-
-Write the bid with these sections:
-
-1. PROPERTY OVERVIEW
-2-3 sentences summarizing overall condition.
-
-2. URGENT ITEMS
-List only urgent/safety items.
-
-3. SCOPE OF WORK
-All items grouped by area. Professional property preservation language.
-
-4. LINE ITEM TABLE
-Use this exact format for each row:
-Item | Description | Area | Priority | Measurement Needed | Qty | Unit Price | Total
-- Measurement Needed: use the measurement_needed field from each item
-- Qty: leave as [     ] for PM to fill in
-- Unit Price: leave as TBD
-- Total: leave as TBD
-
-5. MEASUREMENT CHECKLIST
-A simple checklist of every measurement the PM needs to take on site before finalizing pricing. Group by area. Format as:
-[ ] Kitchen — count cabinet doors
-[ ] Carpet — measure sq ft bedroom 1
-etc.
-
-6. NOTES
-Sequencing, access issues, observations.`;
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers:{ 'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01' },
-    body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:4096, messages:[{ role:'user', content: prompt }] })
+/**
+ * Send all bid items to POST /compile-bid.
+ * Returns the full bid text string.
+ */
+async function compileBid(jobId, address, totalPhotos, bidItems, apiKey) {
+  const res = await fetch('/compile-bid', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ apiKey, jobId, address, totalPhotos, bidItems }),
   });
-  const data = await res.json();
-  return data.content?.[0]?.text || 'Error generating bid.';
+
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || 'Bid compilation failed');
+  return json.bidText;
 }
 
-async function buildSortedZip(allBatchSort, photoFiles, jobId) {
-  const zip = new JSZip();
+// ─── Build sorted ZIP (client-side with JSZip) ──────────────────────────────
+async function buildSortedZip(sortData, files, jobId) {
+  const zip    = new JSZip();
   const before = zip.folder('BEFORE');
   const during = zip.folder('DURING');
   const after  = zip.folder('AFTER');
   const uncat  = zip.folder('UNSORTED');
 
+  // Map photo_number (1-based global) → sort info
   const catMap = {};
-  allBatchSort.forEach(p => {
+  sortData.forEach(p => {
     catMap[p.photo_number - 1] = { category: p.category, area: p.area };
   });
 
-  for (let i = 0; i < photoFiles.length; i++) {
-    const file = photoFiles[i];
-    const info = catMap[i];
-    const ext = file.name.split('.').pop() || 'jpg';
-    const idx = String(i + 1).padStart(3, '0');
-    const area = info ? info.area.replace(/[^a-z0-9]/gi,'_') : 'unknown';
+  for (let i = 0; i < files.length; i++) {
+    const file    = files[i];
+    const info    = catMap[i];
+    const idx     = String(i + 1).padStart(3, '0');
+    const area    = info ? info.area.replace(/[^a-z0-9]/gi, '_') : 'unknown';
     const newName = `${idx}_${area}_${file.name}`;
+    const buffer  = await file.arrayBuffer();
 
-    const blob = await file.arrayBuffer();
+    const folder =
+      !info                        ? uncat  :
+      info.category === 'before'   ? before :
+      info.category === 'during'   ? during :
+      info.category === 'after'    ? after  : uncat;
 
-    if (!info) { uncat.file(newName, blob); }
-    else if (info.category === 'before') { before.file(newName, blob); }
-    else if (info.category === 'during') { during.file(newName, blob); }
-    else if (info.category === 'after')  { after.file(newName, blob); }
-    else { uncat.file(newName, blob); }
+    folder.file(newName, buffer);
   }
 
-  return await zip.generateAsync({ type:'blob', compression:'DEFLATE', compressionOptions:{ level:3 } });
+  return zip.generateAsync({
+    type: 'blob',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 3 },
+  });
 }
 
+// ─── Main pipeline ───────────────────────────────────────────────────────────
 async function runPipeline() {
   const apiKey  = document.getElementById('api-key').value.trim();
   const jobId   = document.getElementById('job-id').value.trim();
   const address = document.getElementById('address').value.trim();
-  const btn = document.getElementById('run-btn');
+  const btn     = document.getElementById('run-btn');
 
+  // Reset state
   allBatchSort = []; allBidItems = []; sortedZipBlob = null;
-  btn.disabled = true; btn.className = 'btn-run running'; btn.textContent = 'Processing...';
+  bidText = ''; sortText = '';
+
+  btn.disabled  = true;
+  btn.className = 'btn-run running';
+  btn.textContent = 'Processing...';
+
   document.getElementById('progress-card').className = 'progress-card visible';
-  document.getElementById('results-card').className = 'results-card';
+  document.getElementById('results-card').className  = 'results-card';
   document.getElementById('dl-zip-btn').style.display = 'none';
-  document.getElementById('status-dot').className = 'dot active';
-  document.getElementById('status-text').textContent = 'Processing';
+  document.getElementById('log').innerHTML = '';
 
+  const dot  = document.getElementById('status-dot');
+  const stxt = document.getElementById('status-text');
+  dot.className  = 'dot busy';
+  stxt.textContent = 'Analyzing';
+
+  // Split photos into batches of 15
   const batches = [];
-  for (let i = 0; i < photoFiles.length; i += 15) batches.push(photoFiles.slice(i, i + 15));
+  for (let i = 0; i < photoFiles.length; i += 15) {
+    batches.push(photoFiles.slice(i, i + 15));
+  }
 
-  log('Job: ' + jobId + ' · ' + address);
-  log(photoFiles.length + ' photos · ' + batches.length + ' batches', 'ok');
+  logLine('Job: ' + jobId + ' · ' + address);
+  logLine(photoFiles.length + ' photos → ' + batches.length + ' batches of 15', 'ok');
 
-  let errCount = 0;
+  let errCount          = 0;
   let globalPhotoOffset = 0;
 
+  // ── Phase 1: batch analysis ─────────────────────────────────────────────
   for (let i = 0; i < batches.length; i++) {
-    const n = i + 1;
-    setProgress((i / (batches.length + 2)) * 90, 'Batch ' + n + ' of ' + batches.length + ' → Claude Vision');
-    log('Batch ' + n + ' — ' + batches[i].length + ' photos');
+    const batchNum = i + 1;
+    const pct = (i / (batches.length + 2)) * 85;
+    setProgress(pct, `Batch ${batchNum} of ${batches.length} → Claude Vision`);
+    logLine(`Batch ${batchNum} — ${batches[i].length} photos → /analyze-batch`);
+
     try {
-      const result = await analyzeBatch(batches[i], n, apiKey);
-      // Offset photo numbers to be globally unique
+      const result = await analyzeBatch(batches[i], batchNum, batches.length, apiKey);
+
+      // Offset photo numbers so they reference the global photo list
       const offsetSort = (result.batch_sort || []).map(p => ({
-        ...p, photo_number: p.photo_number + globalPhotoOffset
+        ...p,
+        photo_number: p.photo_number + globalPhotoOffset,
       }));
       allBatchSort.push(...offsetSort);
       allBidItems.push(...(result.bid_line_items || []));
       globalPhotoOffset += batches[i].length;
-      document.getElementById('s-processed').textContent = Math.min((i+1)*15, photoFiles.length);
-      log('Batch ' + n + ' — ' + (result.bid_line_items||[]).length + ' work items found', 'ok');
-    } catch(e) {
+
+      document.getElementById('s-processed').textContent =
+        Math.min((i + 1) * 15, photoFiles.length);
+
+      logLine(
+        `Batch ${batchNum} — ${(result.bid_line_items || []).length} work items found`,
+        'ok'
+      );
+    } catch (e) {
       errCount++;
       globalPhotoOffset += batches[i].length;
-      log('Batch ' + n + ' error: ' + e.message, 'err');
+      logLine(`Batch ${batchNum} error: ${e.message}`, 'err');
     }
   }
 
-  setProgress(82, 'Writing master bid...');
-  log('Writing bid — ' + allBidItems.length + ' total work items', 'ok');
-
-  try {
-    bidText = await compileBid(jobId, address, allBidItems, photoFiles.length, apiKey);
-    log('Bid written', 'ok');
-  } catch(e) {
-    log('Bid error: ' + e.message, 'err');
-    bidText = 'Error generating bid.';
+  if (allBidItems.length === 0 && errCount === batches.length) {
+    logLine('All batches failed. Check your API key and network connection.', 'err');
+    dot.className    = 'dot error';
+    stxt.textContent = 'Error';
+    btn.disabled   = false;
+    btn.className  = 'btn-run';
+    btn.textContent = 'Analyze Photos + Write Bid';
+    return;
   }
 
-  setProgress(90, 'Sorting and packaging photos...');
-  log('Building sorted photo ZIP...', 'ok');
+  // ── Phase 2: compile bid ────────────────────────────────────────────────
+  setProgress(87, 'Writing master bid document...');
+  logLine(`Writing bid — ${allBidItems.length} work items total`, 'ok');
+
+  try {
+    bidText = await compileBid(jobId, address, photoFiles.length, allBidItems, apiKey);
+    logLine('Bid document written', 'ok');
+  } catch (e) {
+    logLine('Bid error: ' + e.message, 'err');
+    bidText = `Error generating bid document:\n${e.message}\n\nRaw bid items collected:\n${JSON.stringify(allBidItems, null, 2)}`;
+  }
+
+  // ── Phase 3: build sorted ZIP ───────────────────────────────────────────
+  setProgress(93, 'Sorting and packaging photos...');
+  logLine('Building sorted photo ZIP...');
 
   try {
     sortedZipBlob = await buildSortedZip(allBatchSort, photoFiles, jobId);
-    log('Photos sorted into BEFORE / DURING / AFTER folders', 'ok');
+    logLine('Photos sorted into BEFORE / DURING / AFTER folders', 'ok');
     document.getElementById('dl-zip-btn').style.display = 'block';
-  } catch(e) {
-    log('ZIP sort error: ' + e.message, 'err');
+  } catch (e) {
+    logLine('ZIP sort error: ' + e.message, 'err');
   }
 
-  const before = allBatchSort.filter(p => p.category === 'before');
-  const during  = allBatchSort.filter(p => p.category === 'during');
-  const after   = allBatchSort.filter(p => p.category === 'after');
+  // ── Phase 4: finalize results ───────────────────────────────────────────
+  const beforePhotos = allBatchSort.filter(p => p.category === 'before');
+  const duringPhotos = allBatchSort.filter(p => p.category === 'during');
+  const afterPhotos  = allBatchSort.filter(p => p.category === 'after');
 
   sortText =
 `PHOTO SORT MANIFEST
-================================================
+════════════════════════════════════════════════
 Job ID:    ${jobId}
 Property:  ${address}
 Photos:    ${photoFiles.length}
 Generated: ${new Date().toLocaleString()}
-================================================
+════════════════════════════════════════════════
 
-BEFORE PHOTOS (${before.length})
-------------------------------------------------
-${before.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+BEFORE PHOTOS (${beforePhotos.length})
+────────────────────────────────────────────────
+${
+  beforePhotos.length
+    ? beforePhotos.map(p =>
+        `[${String(p.photo_number).padStart(3, '0')}] ${(p.area || '').toUpperCase().padEnd(14)} ${p.description || ''}`
+      ).join('\n')
+    : 'None identified'
+}
 
-DURING PHOTOS (${during.length})
-------------------------------------------------
-${during.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+DURING PHOTOS (${duringPhotos.length})
+────────────────────────────────────────────────
+${
+  duringPhotos.length
+    ? duringPhotos.map(p =>
+        `[${String(p.photo_number).padStart(3, '0')}] ${(p.area || '').toUpperCase().padEnd(14)} ${p.description || ''}`
+      ).join('\n')
+    : 'None identified'
+}
 
-AFTER PHOTOS (${after.length})
-------------------------------------------------
-${after.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+AFTER PHOTOS (${afterPhotos.length})
+────────────────────────────────────────────────
+${
+  afterPhotos.length
+    ? afterPhotos.map(p =>
+        `[${String(p.photo_number).padStart(3, '0')}] ${(p.area || '').toUpperCase().padEnd(14)} ${p.description || ''}`
+      ).join('\n')
+    : 'None identified'
+}
 
-================================================
+════════════════════════════════════════════════
 FILE NAMING IN SORTED ZIP
 Each photo renamed: [number]_[area]_[original filename]
-Example: 047_kitchen_1773252711224.jpg → in BEFORE folder
-================================================
+Example: 047_kitchen_img_1234.jpg  →  BEFORE/ folder
+════════════════════════════════════════════════
 SUMMARY
-Before: ${before.length} | During: ${during.length} | After: ${after.length}
-Bid items: ${allBidItems.length}${errCount > 0 ? '\nBatch errors: ' + errCount : ''}
-`;
+Before: ${beforePhotos.length} | During: ${duringPhotos.length} | After: ${afterPhotos.length}
+Bid items collected: ${allBidItems.length}${errCount > 0 ? '\nBatch errors: ' + errCount + ' (check log above)' : ''}
+════════════════════════════════════════════════`;
 
   setProgress(100, 'Complete');
+
   document.getElementById('result-bid').textContent  = bidText;
   document.getElementById('result-sort').textContent = sortText;
-  document.getElementById('r-before').textContent = before.length;
-  document.getElementById('r-during').textContent  = during.length;
-  document.getElementById('r-after').textContent   = after.length;
-  document.getElementById('r-items').textContent   = allBidItems.length;
+  document.getElementById('r-before').textContent = beforePhotos.length;
+  document.getElementById('r-during').textContent = duringPhotos.length;
+  document.getElementById('r-after').textContent  = afterPhotos.length;
+  document.getElementById('r-items').textContent  = allBidItems.length;
   document.getElementById('results-card').className = 'results-card visible';
-  document.getElementById('status-text').textContent = 'Complete';
-  btn.disabled = false; btn.className = 'btn-run'; btn.textContent = 'Analyze Photos + Write Bid';
-  log('Done · Before: ' + before.length + ' · During: ' + during.length + ' · After: ' + after.length, 'ok');
+
+  dot.className    = 'dot active';
+  stxt.textContent = 'Complete';
+
+  btn.disabled    = false;
+  btn.className   = 'btn-run';
+  btn.textContent = 'Analyze Photos + Write Bid';
+
+  logLine(
+    `Done · Before: ${beforePhotos.length} · During: ${duringPhotos.length} · After: ${afterPhotos.length} · Bid items: ${allBidItems.length}`,
+    'ok'
+  );
 }
 
+// ─── Tabs ────────────────────────────────────────────────────────────────────
 function showTab(tab) {
-  document.getElementById('result-bid').style.display  = tab==='bid'  ? 'block' : 'none';
-  document.getElementById('result-sort').style.display = tab==='sort' ? 'block' : 'none';
-  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active',(i===0&&tab==='bid')||(i===1&&tab==='sort')));
+  document.getElementById('result-bid').style.display  = tab === 'bid'  ? 'block' : 'none';
+  document.getElementById('result-sort').style.display = tab === 'sort' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((t, i) =>
+    t.classList.toggle('active', (i === 0 && tab === 'bid') || (i === 1 && tab === 'sort'))
+  );
 }
 
-function download(type) {
-  const content  = type==='bid' ? bidText : sortText;
+// ─── Downloads ───────────────────────────────────────────────────────────────
+function dlFile(type) {
+  const content  = type === 'bid' ? bidText : sortText;
   const jobId    = document.getElementById('job-id').value.trim() || 'job';
-  const filename = type==='bid' ? jobId+'-bid-draft.txt' : jobId+'-photo-sort.txt';
-  const blob = new Blob([content],{type:'text/plain'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href=url; a.download=filename; a.click();
+  const filename = type === 'bid'
+    ? jobId + '-bid-draft.txt'
+    : jobId + '-photo-sort-manifest.txt';
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  a.click();
   URL.revokeObjectURL(url);
 }
 
 function downloadSortedZip() {
   if (!sortedZipBlob) return;
   const jobId = document.getElementById('job-id').value.trim() || 'job';
-  const url = URL.createObjectURL(sortedZipBlob);
-  const a = document.createElement('a');
-  a.href=url; a.download=jobId+'-sorted-photos.zip'; a.click();
+  const url   = URL.createObjectURL(sortedZipBlob);
+  const a     = document.createElement('a');
+  a.href      = url;
+  a.download  = jobId + '-sorted-photos.zip';
+  a.click();
   URL.revokeObjectURL(url);
 }
 </script>

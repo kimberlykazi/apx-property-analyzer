@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APX Property Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root {
+  --bg: #0a0c0f;
+  --surface: #111318;
+  --surface2: #1a1d24;
+  --border: #252830;
+  --border2: #2e3240;
+  --gold: #c9a84c;
+  --gold2: #e8c96a;
+  --gold-dim: rgba(201,168,76,0.12);
+  --gold-dim2: rgba(201,168,76,0.06);
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555a6a;
+  --green: #4caf7d;
+  --green-dim: rgba(76,175,125,0.12);
+  --red: #e05c5c;
+  --amber: #e8a84c;
+  --radius: 6px;
+  --radius-lg: 12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(201,168,76,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:3rem 1.5rem 4rem}
+.header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+.logo-tag{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:32px;font-weight:800;color:var(--text);letter-spacing:-0.02em;line-height:1.1}
+h1 span{color:var(--gold)}
+.version{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:6px;letter-spacing:0.08em}
+.status-dot{display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-top:12px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
+.dot.active{background:var(--green);box-shadow:0 0 8px var(--green)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem}
+.card-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px}
+input[type=text],input[type=password]{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--gold)}
+input::placeholder{color:var(--text3)}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.input-group{display:flex;flex-direction:column;gap:6px}
+.input-group label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase}
+.api-wrap{position:relative}
+.api-wrap input{padding-right:56px}
+.api-show{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);cursor:pointer;letter-spacing:0.05em}
+.drop-zone{border:1.5px dashed var(--border2);border-radius:var(--radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;margin-bottom:1rem}
+.drop-zone::before{content:'';position:absolute;inset:0;background:var(--gold-dim2);opacity:0;transition:opacity 0.2s}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--gold)}
+.drop-zone:hover::before,.drop-zone.drag::before{opacity:1}
+.drop-zone.loaded{border-color:var(--green);border-style:solid}
+.drop-zone.loaded::before{background:var(--green-dim);opacity:1}
+.dz-icon{width:40px;height:40px;margin:0 auto 16px;opacity:0.3}
+.dz-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px}
+.dz-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)}
+.dz-loaded-title{font-size:18px;font-weight:700;color:var(--green);margin-bottom:4px}
+.dz-loaded-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.stat-n{font-size:24px;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px}
+.stat-l{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase}
+.btn-run{width:100%;padding:16px;background:var(--gold);color:#0a0c0f;border:none;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.2s;text-transform:uppercase}
+.btn-run:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px)}
+.btn-run:disabled{opacity:0.25;cursor:not-allowed;transform:none}
+.btn-run.running{background:var(--surface2);color:var(--gold);border:1px solid var(--gold);cursor:not-allowed}
+.progress-card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem}
+.progress-card.visible{display:block}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.progress-label{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)}
+.progress-pct{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);font-weight:500}
+.progress-track{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width 0.4s ease}
+.log{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;max-height:140px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.log-line{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:4px;line-height:1.5}
+.log-line:last-child{margin-bottom:0}
+.log-line.ok{color:var(--green)}
+.log-line.warn{color:var(--amber)}
+.log-line.err{color:var(--red)}
+.results-card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem}
+.results-card.visible{display:block}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.results-title{font-size:16px;font-weight:700;color:var(--text)}
+.badge-done{font-family:'DM Mono',monospace;font-size:10px;background:var(--green-dim);color:var(--green);padding:4px 10px;border-radius:20px;letter-spacing:0.08em}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.sum-stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;text-align:center}
+.sum-n{font-size:20px;font-weight:800;color:var(--gold);line-height:1;margin-bottom:3px}
+.sum-l{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;margin-bottom:1rem;background:var(--surface2);padding:4px;border-radius:var(--radius)}
+.tab{flex:1;padding:8px 12px;border:none;border-radius:4px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:transparent;cursor:pointer;transition:all 0.15s;letter-spacing:0.06em;text-transform:uppercase}
+.tab.active{background:var(--surface);color:var(--gold);border:1px solid var(--border2)}
+.result-content{background:var(--surface2);border-radius:var(--radius);padding:1rem 1.25rem;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.7;max-height:420px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.dl-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.btn-dl{flex:1;min-width:180px;padding:10px 16px;background:var(--gold-dim);border:1px solid rgba(201,168,76,0.3);border-radius:var(--radius);color:var(--gold);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.15s;letter-spacing:0.06em;text-align:center}
+.btn-dl:hover{background:rgba(201,168,76,0.2);border-color:var(--gold)}
+.btn-dl.green{background:var(--green-dim);border-color:rgba(76,175,125,0.3);color:var(--green)}
+.btn-dl.green:hover{background:rgba(76,175,125,0.2);border-color:var(--green)}
+@media(max-width:600px){.input-row{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.dl-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="logo-tag">APX Group · Property Preservation</div>
+      <h1>Photo <span>Analyzer</span><br>+ Bid Writer</h1>
+      <div class="version">v2.0 — Auto sort + measurements</div>
+      <div class="status-dot">
+        <div class="dot active" id="status-dot"></div>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Configuration</div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Anthropic API Key</label>
+        <div class="api-wrap">
+          <input type="password" id="api-key" placeholder="sk-ant-api03-..." />
+          <span class="api-show" onclick="toggleKey()">SHOW</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Job ID</label>
+        <input type="text" id="job-id" placeholder="JOB-4421" />
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Property Address</label>
+      <input type="text" id="address" placeholder="123 Main St, Chicago, IL 60601" />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Photo Upload</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <svg class="dz-icon" viewBox="0 0 40 40" fill="none">
+        <rect x="4" y="10" width="32" height="24" rx="3" stroke="#c9a84c" stroke-width="1.5"/>
+        <path d="M20 6v18M14 10l6-6 6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 28l8-8 6 6 4-4 6 6" stroke="#c9a84c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      </svg>
+      <div id="dz-title" class="dz-title">Drop ZIP file or photos here</div>
+      <div id="dz-sub" class="dz-sub">Supports .zip files and individual JPG / PNG / HEIC · up to 300 photos</div>
+    </div>
+    <input type="file" id="file-input" multiple accept="image/*,.zip" style="display:none" onchange="handleFileSelect(this.files)">
+    <div class="stats" id="stats" style="display:none">
+      <div class="stat"><div class="stat-n" id="s-photos">0</div><div class="stat-l">Photos</div></div>
+      <div class="stat"><div class="stat-n" id="s-batches">0</div><div class="stat-l">Batches</div></div>
+      <div class="stat"><div class="stat-n" id="s-processed">0</div><div class="stat-l">Processed</div></div>
+    </div>
+  </div>
+
+  <button class="btn-run" id="run-btn" onclick="runPipeline()" disabled>Analyze Photos + Write Bid</button>
+
+  <div class="progress-card" id="progress-card">
+    <div class="card-label">Processing</div>
+    <div class="progress-header">
+      <span class="progress-label" id="progress-label">Initializing...</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="results-card" id="results-card">
+    <div class="results-header">
+      <div class="results-title">Analysis Complete</div>
+      <div class="badge-done">DONE</div>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-stat"><div class="sum-n" id="r-before">0</div><div class="sum-l">Before</div></div>
+      <div class="sum-stat"><div class="sum-n" id="r-during">0</div><div class="sum-l">During</div></div>
+      <div class="sum-stat"><div class="sum-n" id="r-after">0</div><div class="sum-l">After</div></div>
+      <div class="sum-stat"><div class="sum-n" id="r-items">0</div><div class="sum-l">Bid Items</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('bid')">Bid Draft</button>
+      <button class="tab" onclick="showTab('sort')">Photo Sort</button>
+    </div>
+    <div class="result-content" id="result-bid"></div>
+    <div class="result-content" id="result-sort" style="display:none"></div>
+    <div class="dl-row">
+      <div class="btn-dl" onclick="download('bid')">↓ Download bid-draft.txt</div>
+      <div class="btn-dl" onclick="download('sort')">↓ Download photo-sort.txt</div>
+      <div class="btn-dl green" id="dl-zip-btn" onclick="downloadSortedZip()" style="display:none">↓ Download Sorted Photos ZIP</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let photoFiles = [];
+let photoFileMap = {};
+let bidText = '';
+let sortText = '';
+let allBatchSort = [];
+let allBidItems = [];
+let sortedZipBlob = null;
+
+function toggleKey() {
+  const el = document.getElementById('api-key');
+  const btn = document.querySelector('.api-show');
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? 'SHOW' : 'HIDE';
+}
+
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFileSelect(e.dataTransfer.files); });
+
+async function handleFileSelect(files) {
+  photoFiles = [];
+  photoFileMap = {};
+  const fileArr = Array.from(files);
+
+  for (const file of fileArr) {
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      log('Extracting ZIP: ' + file.name);
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const imageExts = ['.jpg','.jpeg','.png','.heic','.webp'];
+        const promises = [];
+        zip.forEach((path, zipEntry) => {
+          const lp = path.toLowerCase();
+          if (!zipEntry.dir && imageExts.some(e => lp.endsWith(e)) && !path.startsWith('__MACOSX')) {
+            promises.push(
+              zipEntry.async('blob').then(blob => {
+                const ext = lp.split('.').pop();
+                const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+                const fname = zipEntry.name.split('/').pop();
+                const f = new File([blob], fname, { type: mime });
+                return f;
+              })
+            );
+          }
+        });
+        const extracted = await Promise.all(promises);
+        extracted.forEach((f, i) => {
+          photoFiles.push(f);
+          photoFileMap[photoFiles.length - 1] = f;
+        });
+        log('Extracted ' + extracted.length + ' photos from ZIP', 'ok');
+      } catch(e) {
+        log('ZIP error: ' + e.message, 'err');
+      }
+    } else if (file.type.startsWith('image/')) {
+      photoFileMap[photoFiles.length] = file;
+      photoFiles.push(file);
+    }
+  }
+
+  if (photoFiles.length === 0) { log('No images found', 'err'); return; }
+
+  dz.classList.add('loaded');
+  document.getElementById('dz-title').className = 'dz-loaded-title';
+  document.getElementById('dz-title').textContent = photoFiles.length + ' photos ready';
+  document.getElementById('dz-sub').textContent = Math.ceil(photoFiles.length / 15) + ' batches · ready to analyze';
+  document.getElementById('s-photos').textContent = photoFiles.length;
+  document.getElementById('s-batches').textContent = Math.ceil(photoFiles.length / 15);
+  document.getElementById('s-processed').textContent = '0';
+  document.getElementById('stats').style.display = 'grid';
+  checkReady();
+}
+
+['api-key','job-id','address'].forEach(id => document.getElementById(id).addEventListener('input', checkReady));
+
+function checkReady() {
+  const ok = photoFiles.length > 0 &&
+    document.getElementById('api-key').value.trim() &&
+    document.getElementById('job-id').value.trim() &&
+    document.getElementById('address').value.trim();
+  document.getElementById('run-btn').disabled = !ok;
+}
+
+function log(msg, type='') {
+  const el = document.getElementById('log');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + type;
+  const t = new Date().toLocaleTimeString('en-US',{hour12:false});
+  line.textContent = t + '  ' + msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setProgress(pct, label) {
+  document.getElementById('progress-fill').style.width = Math.round(pct) + '%';
+  document.getElementById('progress-pct').textContent = Math.round(pct) + '%';
+  document.getElementById('progress-label').textContent = label;
+}
+
+function toBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function analyzeBatch(files, batchNum, apiKey) {
+  const imageBlocks = [];
+  for (const file of files) {
+    const b64 = await toBase64(file);
+    imageBlocks.push({ type:'image', source:{ type:'base64', media_type: file.type||'image/jpeg', data: b64 } });
+  }
+
+  const prompt = `You are analyzing property preservation photos for a professional inspection report. Analyze all ${files.length} photos and return ONLY valid JSON with no other text.
+
+TASK 1 — SORT each photo (numbered 1 to ${files.length}):
+- "before" = untouched, damage visible, no work started
+- "during" = work in progress, materials staged
+- "after" = work completed, clean
+Tag the area: roof, exterior, interior, kitchen, bathroom, basement, lawn, debris, windows, foundation, garage, or other.
+
+TASK 2 — BID ITEMS: every repair or service visible across all photos:
+- item: short professional name
+- scope: one clear sentence describing the work
+- area: part of property
+- priority: "urgent", "standard", or "cosmetic"
+- measurement_needed: the specific measurement needed to price this item (e.g. "sq ft of carpet", "linear ft of gutters", "sq ft of roof", "each — count units", "sq ft of wall surface") — be specific to the item type
+
+Return EXACTLY this JSON:
+{
+  "batch_sort": [
+    { "photo_number": 1, "category": "before", "area": "kitchen", "description": "damaged cabinets, missing doors" }
+  ],
+  "bid_line_items": [
+    { "item": "Cabinet Door Replacement", "scope": "Replace all missing and damaged cabinet doors throughout kitchen", "area": "kitchen", "priority": "standard", "measurement_needed": "each — count all cabinet doors" }
+  ]
+}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01' },
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens: 4096,
+      messages:[{ role:'user', content:[...imageBlocks,{ type:'text', text: prompt }] }]
+    })
+  });
+
+  if (!res.ok) { const err = await res.text(); throw new Error('API ' + res.status + ': ' + err.slice(0,200)); }
+  const data = await res.json();
+  const text = data.content?.[0]?.text || '';
+  const cleaned = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+  return JSON.parse(cleaned);
+}
+
+async function compileBid(jobId, address, bidItems, totalPhotos, apiKey) {
+  const prompt = `You are a senior property preservation bid writer. Write a complete professional bid document.
+
+JOB ID: ${jobId}
+PROPERTY: ${address}
+PHOTOS ANALYZED: ${totalPhotos}
+TOTAL WORK ITEMS: ${bidItems.length}
+
+WORK ITEMS:
+${JSON.stringify(bidItems, null, 2)}
+
+Write the bid with these sections:
+
+1. PROPERTY OVERVIEW
+2-3 sentences summarizing overall condition.
+
+2. URGENT ITEMS
+List only urgent/safety items.
+
+3. SCOPE OF WORK
+All items grouped by area. Professional property preservation language.
+
+4. LINE ITEM TABLE
+Use this exact format for each row:
+Item | Description | Area | Priority | Measurement Needed | Qty | Unit Price | Total
+- Measurement Needed: use the measurement_needed field from each item
+- Qty: leave as [     ] for PM to fill in
+- Unit Price: leave as TBD
+- Total: leave as TBD
+
+5. MEASUREMENT CHECKLIST
+A simple checklist of every measurement the PM needs to take on site before finalizing pricing. Group by area. Format as:
+[ ] Kitchen — count cabinet doors
+[ ] Carpet — measure sq ft bedroom 1
+etc.
+
+6. NOTES
+Sequencing, access issues, observations.`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01' },
+    body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:4096, messages:[{ role:'user', content: prompt }] })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || 'Error generating bid.';
+}
+
+async function buildSortedZip(allBatchSort, photoFiles, jobId) {
+  const zip = new JSZip();
+  const before = zip.folder('BEFORE');
+  const during = zip.folder('DURING');
+  const after  = zip.folder('AFTER');
+  const uncat  = zip.folder('UNSORTED');
+
+  const catMap = {};
+  allBatchSort.forEach(p => {
+    catMap[p.photo_number - 1] = { category: p.category, area: p.area };
+  });
+
+  for (let i = 0; i < photoFiles.length; i++) {
+    const file = photoFiles[i];
+    const info = catMap[i];
+    const ext = file.name.split('.').pop() || 'jpg';
+    const idx = String(i + 1).padStart(3, '0');
+    const area = info ? info.area.replace(/[^a-z0-9]/gi,'_') : 'unknown';
+    const newName = `${idx}_${area}_${file.name}`;
+
+    const blob = await file.arrayBuffer();
+
+    if (!info) { uncat.file(newName, blob); }
+    else if (info.category === 'before') { before.file(newName, blob); }
+    else if (info.category === 'during') { during.file(newName, blob); }
+    else if (info.category === 'after')  { after.file(newName, blob); }
+    else { uncat.file(newName, blob); }
+  }
+
+  return await zip.generateAsync({ type:'blob', compression:'DEFLATE', compressionOptions:{ level:3 } });
+}
+
+async function runPipeline() {
+  const apiKey  = document.getElementById('api-key').value.trim();
+  const jobId   = document.getElementById('job-id').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const btn = document.getElementById('run-btn');
+
+  allBatchSort = []; allBidItems = []; sortedZipBlob = null;
+  btn.disabled = true; btn.className = 'btn-run running'; btn.textContent = 'Processing...';
+  document.getElementById('progress-card').className = 'progress-card visible';
+  document.getElementById('results-card').className = 'results-card';
+  document.getElementById('dl-zip-btn').style.display = 'none';
+  document.getElementById('status-dot').className = 'dot active';
+  document.getElementById('status-text').textContent = 'Processing';
+
+  const batches = [];
+  for (let i = 0; i < photoFiles.length; i += 15) batches.push(photoFiles.slice(i, i + 15));
+
+  log('Job: ' + jobId + ' · ' + address);
+  log(photoFiles.length + ' photos · ' + batches.length + ' batches', 'ok');
+
+  let errCount = 0;
+  let globalPhotoOffset = 0;
+
+  for (let i = 0; i < batches.length; i++) {
+    const n = i + 1;
+    setProgress((i / (batches.length + 2)) * 90, 'Batch ' + n + ' of ' + batches.length + ' → Claude Vision');
+    log('Batch ' + n + ' — ' + batches[i].length + ' photos');
+    try {
+      const result = await analyzeBatch(batches[i], n, apiKey);
+      // Offset photo numbers to be globally unique
+      const offsetSort = (result.batch_sort || []).map(p => ({
+        ...p, photo_number: p.photo_number + globalPhotoOffset
+      }));
+      allBatchSort.push(...offsetSort);
+      allBidItems.push(...(result.bid_line_items || []));
+      globalPhotoOffset += batches[i].length;
+      document.getElementById('s-processed').textContent = Math.min((i+1)*15, photoFiles.length);
+      log('Batch ' + n + ' — ' + (result.bid_line_items||[]).length + ' work items found', 'ok');
+    } catch(e) {
+      errCount++;
+      globalPhotoOffset += batches[i].length;
+      log('Batch ' + n + ' error: ' + e.message, 'err');
+    }
+  }
+
+  setProgress(82, 'Writing master bid...');
+  log('Writing bid — ' + allBidItems.length + ' total work items', 'ok');
+
+  try {
+    bidText = await compileBid(jobId, address, allBidItems, photoFiles.length, apiKey);
+    log('Bid written', 'ok');
+  } catch(e) {
+    log('Bid error: ' + e.message, 'err');
+    bidText = 'Error generating bid.';
+  }
+
+  setProgress(90, 'Sorting and packaging photos...');
+  log('Building sorted photo ZIP...', 'ok');
+
+  try {
+    sortedZipBlob = await buildSortedZip(allBatchSort, photoFiles, jobId);
+    log('Photos sorted into BEFORE / DURING / AFTER folders', 'ok');
+    document.getElementById('dl-zip-btn').style.display = 'block';
+  } catch(e) {
+    log('ZIP sort error: ' + e.message, 'err');
+  }
+
+  const before = allBatchSort.filter(p => p.category === 'before');
+  const during  = allBatchSort.filter(p => p.category === 'during');
+  const after   = allBatchSort.filter(p => p.category === 'after');
+
+  sortText =
+`PHOTO SORT MANIFEST
+================================================
+Job ID:    ${jobId}
+Property:  ${address}
+Photos:    ${photoFiles.length}
+Generated: ${new Date().toLocaleString()}
+================================================
+
+BEFORE PHOTOS (${before.length})
+------------------------------------------------
+${before.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+
+DURING PHOTOS (${during.length})
+------------------------------------------------
+${during.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+
+AFTER PHOTOS (${after.length})
+------------------------------------------------
+${after.map(p => `[${String(p.photo_number).padStart(3,'0')}] ${(p.area||'').toUpperCase().padEnd(14)} ${p.description||''}`).join('\n') || 'None identified'}
+
+================================================
+FILE NAMING IN SORTED ZIP
+Each photo renamed: [number]_[area]_[original filename]
+Example: 047_kitchen_1773252711224.jpg → in BEFORE folder
+================================================
+SUMMARY
+Before: ${before.length} | During: ${during.length} | After: ${after.length}
+Bid items: ${allBidItems.length}${errCount > 0 ? '\nBatch errors: ' + errCount : ''}
+`;
+
+  setProgress(100, 'Complete');
+  document.getElementById('result-bid').textContent  = bidText;
+  document.getElementById('result-sort').textContent = sortText;
+  document.getElementById('r-before').textContent = before.length;
+  document.getElementById('r-during').textContent  = during.length;
+  document.getElementById('r-after').textContent   = after.length;
+  document.getElementById('r-items').textContent   = allBidItems.length;
+  document.getElementById('results-card').className = 'results-card visible';
+  document.getElementById('status-text').textContent = 'Complete';
+  btn.disabled = false; btn.className = 'btn-run'; btn.textContent = 'Analyze Photos + Write Bid';
+  log('Done · Before: ' + before.length + ' · During: ' + during.length + ' · After: ' + after.length, 'ok');
+}
+
+function showTab(tab) {
+  document.getElementById('result-bid').style.display  = tab==='bid'  ? 'block' : 'none';
+  document.getElementById('result-sort').style.display = tab==='sort' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active',(i===0&&tab==='bid')||(i===1&&tab==='sort')));
+}
+
+function download(type) {
+  const content  = type==='bid' ? bidText : sortText;
+  const jobId    = document.getElementById('job-id').value.trim() || 'job';
+  const filename = type==='bid' ? jobId+'-bid-draft.txt' : jobId+'-photo-sort.txt';
+  const blob = new Blob([content],{type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadSortedZip() {
+  if (!sortedZipBlob) return;
+  const jobId = document.getElementById('job-id').value.trim() || 'job';
+  const url = URL.createObjectURL(sortedZipBlob);
+  const a = document.createElement('a');
+  a.href=url; a.download=jobId+'-sorted-photos.zip'; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
